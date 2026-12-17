@@ -1,0 +1,5 @@
+# compila-se em Linux/WSL: estes ficheiros ficam sempre com fins de linha LF, mesmo clonados no Windows
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
