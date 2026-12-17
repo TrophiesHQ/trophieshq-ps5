@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Substituto minimo do llvm-config (o SDK so pergunta --bindir e --version);
+# evita instalar o pacote llvm-18 inteiro. Usa o clang-18/lld-18 do Ubuntu.
+BIN=/usr/lib/llvm-18/bin
+case "$1" in
+  --bindir) echo "$BIN" ;;
+  --version) "$BIN/clang" --version | sed -n 's/.*version \([0-9.]*\).*/\1/p' | head -1 ;;
+  *) echo "llvm-config (substituto): opcao nao suportada: $*" >&2; exit 1 ;;
+esac

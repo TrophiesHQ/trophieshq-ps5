@@ -1,0 +1,12 @@
+# compilados
+*.elf
+*.o
+payload/vigia-pc
+app-ps5/conquistas-pc
+payload/bearssl/obj-ps5/
+payload/bearssl/obj-pc/
+payload/bearssl/*.a
+# chave privada de assinatura e ficheiros assinados: NUNCA no repositorio
+dados/
+transferir/
+*.pem

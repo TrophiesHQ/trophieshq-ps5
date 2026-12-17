@@ -1,0 +1,1 @@
+BearSSL 7bea48e (2026-04-06), https://www.bearssl.org/ - so inc/ e src/, sem alteracoes

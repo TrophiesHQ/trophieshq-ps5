@@ -1,0 +1,23 @@
+/* Versoes dos programas da PS5 (numeros inteiros, sobem sempre).
+ * O site so manda uma atualizacao com numero maior do que o instalado, assinada (ver atualizar.c).
+ * Ao mudar: subir aqui, compilar e correr `node scripts/assinar-ps5.mjs` no site. */
+#pragma once
+
+/* 3: responde "estado" e "atualizar" na porta 9030 (menu da app)
+ * 4: envia as listas de trofeus de todos os jogos PS5 da consola (varredura no arranque)
+ * 5: jogos PS4 - icones+total do TROPHY.TRP (lista cifrada) e trofeus das notificacoes da consola */
+/* 6: https (TLS da BearSSL, canal.c) e site trophieshq.org; avisos TrophiesHQ */
+/* 7: repara quando o config.ini e apagado (passa a "sem conta" em vez de ficar com o site antigo) */
+#define VIGIA_VERSAO 7
+
+/* 3: ingles/portugues pela lingua da PS5, letras maiores, cores do site
+ * 4: abas por consola (L1/R1), ordenar (quadrado), filtrar conquistas; lembra a escolha
+ * 5: aspeto do site novo, raridade, perfil, funciona sem ligacao, estado do vigia, sons,
+ *    analogico e L2/R2, lingua no menu
+ * 6: som ligado como no SDL (com codigos no app.txt), capas guardadas no disco, etiquetas fora da capa,
+ *    grelha compacta de jogos (menu "Jogos")
+ * 7: som - define 0dB em todos os canais apos abrir (como payload o porto podia abrir a zero) e
+ *    regista no app.txt o que o primeiro sceAudioOutOutput devolve
+ * 8: marca TrophyHQ - titulo do ecra, label e icone do ecra inicial, avisos do instalador */
+/* 9: https://trophieshq.org (TLS da BearSSL), marca TrophiesHQ e icone novo */
+#define APP_VERSAO 9
