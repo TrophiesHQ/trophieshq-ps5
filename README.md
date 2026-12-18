@@ -1,43 +1,46 @@
 # TrophiesHQ PS5
 
-Programas do [TrophiesHQ](https://trophieshq.org) para uma PS5 com homebrew (etaHEN):
+**English** · [Português](README.pt.md)
 
-- **`payload/`**: o **vigia**, que corre em segundo plano, vê o jogo aberto e envia os troféus para o site,
-  onde são verificados; o **instalador** (um só payload que instala tudo); o lançador `hbldr`.
-- **`app-ps5/`**: a **app TrophiesHQ**, com ícone no ecrã inicial, para ver os teus troféus e ligar a conta
-  com o comando.
+[TrophiesHQ](https://trophieshq.org) programs for a PS5 that runs homebrew (etaHEN):
 
-*Homebrew for a jailbroken PS5: a background watcher that sends trophies to
-[TrophiesHQ](https://trophieshq.org), an installer, and a native app with a home-screen icon.*
+- **`payload/`**: the **watcher** (vigia), which runs in the background, sees the game you have open and sends
+  your trophies to the site, where they are verified; the **installer** (a single payload that installs
+  everything); the `hbldr` launcher.
+- **`app-ps5/`**: the **TrophiesHQ app**, with a home-screen icon, to see your trophies and connect your
+  account with the controller.
 
-## Instalar
+## Install
 
-1. Descarrega `instalar-conquistas.elf` da página [Releases](../../releases).
-2. Envia-o para o ELF loader da PS5 (porta 9021), por exemplo com `payload/enviar.ps1`.
-3. Abre o ícone **TrophiesHQ** no ecrã inicial e segue os passos para ligar a conta.
+1. Download `instalar-conquistas.elf` from the [latest release](../../releases/latest).
+2. Send it to the PS5's ELF loader (port 9021), for example with `payload/enviar.ps1`.
+3. Open the **TrophiesHQ** icon on the home screen and follow the steps to connect your account.
 
-O vigia e a app atualizam-se sozinhos: só aceitam versões assinadas pela chave do TrophiesHQ
-(Ed25519; a chave pública está em `payload/chave_publica.h`).
+The watcher and the app update themselves: they only accept versions signed with the TrophiesHQ key
+(Ed25519; the public key is in `payload/chave_publica.h`).
 
-## Compilar
+## Build
 
-No Linux ou WSL, com o [PS5 Payload SDK](https://github.com/ps5-payload-dev) em `/opt/ps5-payload-sdk`
-e clang-18/lld-18:
+On Linux or WSL, with the [PS5 Payload SDK](https://github.com/ps5-payload-dev) in `/opt/ps5-payload-sdk`
+and clang-18/lld-18:
 
 ```sh
 export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 make -C app-ps5            # app-ps5/conquistas.elf
-make -C payload            # vigia-conquistas.elf e arranque-conquistas.elf
-make -C payload instalador # instalar-conquistas.elf (precisa da app compilada)
+make -C payload            # vigia-conquistas.elf and arranque-conquistas.elf
+make -C payload instalador # instalar-conquistas.elf (needs the app built first)
 ```
 
-Sem `llvm-config-18` instalado: `export LLVM_CONFIG=$PWD/payload/ferramentas/llvm-config`.
-Mais detalhes em [payload/LEIA-ME.md](payload/LEIA-ME.md) e [app-ps5/LEIA-ME.md](app-ps5/LEIA-ME.md).
+Without `llvm-config-18` installed: `export LLVM_CONFIG=$PWD/payload/ferramentas/llvm-config`.
+The builds are reproducible: building a release tag gives files identical to that release.
+More details (in Portuguese) in [payload/LEIA-ME.md](payload/LEIA-ME.md) and [app-ps5/LEIA-ME.md](app-ps5/LEIA-ME.md).
 
-As versões que compilares não estão assinadas pela chave do TrophiesHQ, por isso o vigia oficial não as
-aceita como atualização. Para as usares, envia-as tu à PS5.
+Builds you make yourself are not signed with the TrophiesHQ key, so the official watcher won't accept them
+as an update. To use them, send them to the PS5 yourself.
 
-## Licença
+The app is in English, or in Portuguese if the PS5 is in Portuguese. Code comments are in Portuguese.
 
-[GPL-3.0](LICENSE): partes derivam do websrv e do Trophy Manager (GPLv3). Créditos de terceiros em
-[TERCEIROS.md](TERCEIROS.md). Contacto: admin@trophieshq.org
+## Licence
+
+[GPL-3.0](LICENSE): parts derive from websrv and Trophy Manager (GPLv3). Third-party credits in
+[TERCEIROS.md](TERCEIROS.md) (Portuguese). Contact: admin@trophieshq.org
