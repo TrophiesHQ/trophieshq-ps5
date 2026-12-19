@@ -19,6 +19,13 @@ Programas do [TrophiesHQ](https://trophieshq.org) para uma PS5 com homebrew (eta
 O vigia e a app atualizam-se sozinhos: só aceitam versões assinadas pela chave do TrophiesHQ
 (Ed25519; a chave pública está em `payload/chave_publica.h`).
 
+## Jogo limpo
+
+Tal como no modo hardcore do RetroAchievements, os troféus só contam quando são ganhos sem ajudas. Se os
+cheats do etaHEN estiverem ligados (e houver cheats para o jogo aberto) ou estiver ligado um patch de jogo do
+etaHEN que não seja só de gráficos ou desempenho (60 FPS, resolução e afins podem ficar), o vigia avisa o
+site e esses troféus não contam. Ver `payload/livre.c`.
+
 ## Compilar
 
 No Linux ou WSL, com o [PS5 Payload SDK](https://github.com/ps5-payload-dev) em `/opt/ps5-payload-sdk`

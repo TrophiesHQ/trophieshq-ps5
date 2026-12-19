@@ -19,6 +19,13 @@
 The watcher and the app update themselves: they only accept versions signed with the TrophiesHQ key
 (Ed25519; the public key is in `payload/chave_publica.h`).
 
+## Fair play
+
+Like RetroAchievements hardcore mode, trophies only count when they are earned without help. If etaHEN
+cheats are on (and there are cheats for the game you have open) or an etaHEN game patch that is not only
+about graphics or performance is on (60 FPS, resolution and similar are fine), the watcher tells the site
+and those trophies don't count. See `payload/livre.c`.
+
 ## Build
 
 On Linux or WSL, with the [PS5 Payload SDK](https://github.com/ps5-payload-dev) in `/opt/ps5-payload-sdk`

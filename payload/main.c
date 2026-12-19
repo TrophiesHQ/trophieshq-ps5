@@ -20,6 +20,7 @@
 #include "versoes.h"
 #include "trp.h"
 #include "notif.h"
+#include "livre.h"
 #include <fcntl.h>
 #include <sys/types.h>
 #include <arpa/inet.h>
@@ -168,12 +169,15 @@ static int enviar_progresso(jogo_t *j, const primeiro_plano_t *pp, char npwr_pp[
     size_t n;
     unsigned char *dat = ler_ficheiro(j->caminho, 2 << 20, &n);
     if (!dat) return -1;
-    char cam[512], lista[MAX_NPWR_JOGO * 13 + 1] = "";
+    char cam[1400], lista[MAX_NPWR_JOGO * 13 + 1] = "", livre[900];
     for (int i = 0; i < n_pp; i++) {
         if (i) strcat(lista, ",");
         strcat(lista, npwr_pp[i]);
     }
-    snprintf(cam, sizeof cam, "/api/vigia/progresso?npwr=%s&jogo=%s&npwr_jogo=%s", j->npwr, pp->titleid, lista);
+    /* modo livre: cheats/patches do etaHEN ligados para o jogo aberto (o site nao conta os troféus) */
+    int ajudas = modo_livre(pp->titleid, livre, sizeof livre);
+    snprintf(cam, sizeof cam, "/api/vigia/progresso?npwr=%s&jogo=%s&npwr_jogo=%s%s%s", j->npwr, pp->titleid, lista,
+             ajudas ? "&livre=" : "", ajudas ? livre : "");
     int c = http_post(API, CHAVE, cam, "application/octet-stream", dat, n, RESP, sizeof RESP);
     free(dat);
     registar("progresso %s (jogo aberto: %s) -> %d %.300s", j->npwr, pp->titleid[0] ? pp->titleid : "nenhum", c, RESP);
@@ -864,6 +868,11 @@ int main(void) {    setvbuf(stdout, NULL, _IOLBF, 0);
             titulo[0] = 0;
             if (pp.titleid[0]) titulo_do_jogo(pp.titleid, titulo, sizeof titulo);
             registar("primeiro plano: %s (%s) %d NPWR", pp.titleid[0] ? pp.titleid : "nenhum", titulo, n_pp);
+            char livre[900];
+            if (pp.titleid[0] && modo_livre(pp.titleid, livre, sizeof livre)) {
+                registar("modo livre em %s: %s", pp.titleid, livre);
+                plat_notificar("TrophiesHQ: modo livre (cheats ou patches do etaHEN ligados). Os troféus deste jogo não contam.");
+            }
             /* catalogo logo ao abrir, para se poder dar nomes antes do 1.o trofeu */
             for (int i = 0; i < n_pp; i++) {
                 jogo_t *j = jogo(npwr_pp[i]);

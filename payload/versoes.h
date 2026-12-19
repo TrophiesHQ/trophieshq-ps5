@@ -8,7 +8,9 @@
  * 5: jogos PS4 - icones+total do TROPHY.TRP (lista cifrada) e trofeus das notificacoes da consola */
 /* 6: https (TLS da BearSSL, canal.c) e site trophieshq.org; avisos TrophiesHQ */
 /* 7: repara quando o config.ini e apagado (passa a "sem conta" em vez de ficar com o site antigo) */
-#define VIGIA_VERSAO 7
+/* 8: modo livre - cheats do etaHEN ligados (com cheats para o jogo) ou patches do etaHEN que nao sejam de
+ *    graficos: o site nao conta os troféus (livre.c) */
+#define VIGIA_VERSAO 8
 
 /* 3: ingles/portugues pela lingua da PS5, letras maiores, cores do site
  * 4: abas por consola (L1/R1), ordenar (quadrado), filtrar conquistas; lembra a escolha

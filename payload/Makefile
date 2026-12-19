@@ -10,7 +10,7 @@
 
 PS5_HOST ?= 192.168.1.50
 PS5_PORT ?= 9021
-FONTES := main.c rede.c canal.c ficheiros.c plataforma.c atualizar.c assinatura.c trp.c notif.c
+FONTES := main.c rede.c canal.c ficheiros.c plataforma.c atualizar.c assinatura.c trp.c notif.c livre.c
 
 # TLS (https://): BearSSL (bearssl/, MIT) compilada uma vez como biblioteca estatica
 BEAR_SRC := $(wildcard bearssl/src/*.c bearssl/src/*/*.c)
