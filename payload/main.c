@@ -812,8 +812,20 @@ int main(void) {    setvbuf(stdout, NULL, _IOLBF, 0);
     ga.sin_family = AF_INET;
     ga.sin_port = htons(9030);
     ga.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    if (guarda < 0 || bind(guarda, (struct sockaddr *)&ga, sizeof ga) || listen(guarda, 4)) {
+    /* SO_REUSEADDR: depois de uma atualizacao pedida pela app, a ligacao dela a 9030 fica uns segundos em TIME_WAIT
+     * e o bind falhava (o vigia novo saia a pensar que ja havia outro). Com um vigia a escutar, o bind continua a falhar.
+     * Tenta durante uns segundos: o vigia antigo pode ainda estar a sair. */
+    int um = 1, preso = 1;
+    for (int t = 0; guarda >= 0 && t < 10; t++) {
+        setsockopt(guarda, SOL_SOCKET, SO_REUSEADDR, &um, sizeof um);
+        if (!bind(guarda, (struct sockaddr *)&ga, sizeof ga) && !listen(guarda, 4)) { preso = 0; break; }
+        close(guarda);
+        sleep(1);
+        guarda = socket(AF_INET, SOCK_STREAM, 0);
+    }
+    if (preso) {
         printf("ja ha um vigia a correr - a sair\n");
+        if (guarda >= 0) close(guarda);
         return 0;
     }
     /* o instalador pede "sair" por esta porta para trocar o vigia por uma versao nova */

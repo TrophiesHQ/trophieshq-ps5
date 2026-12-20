@@ -10,7 +10,8 @@
 /* 7: repara quando o config.ini e apagado (passa a "sem conta" em vez de ficar com o site antigo) */
 /* 8: modo livre - cheats do etaHEN ligados (com cheats para o jogo) ou patches do etaHEN que nao sejam de
  *    graficos: o site nao conta os troféus (livre.c) */
-#define VIGIA_VERSAO 8
+/* 9: arranca depois de uma atualizacao pedida pela app (SO_REUSEADDR na porta 9030; antes saia sem avisar) */
+#define VIGIA_VERSAO 9
 
 /* 3: ingles/portugues pela lingua da PS5, letras maiores, cores do site
  * 4: abas por consola (L1/R1), ordenar (quadrado), filtrar conquistas; lembra a escolha
