@@ -649,7 +649,7 @@ static int entre_voltas(int guarda, int configurado, time_t *proxima) {
     if (configurado && time(NULL) >= *proxima) {
         *proxima = time(NULL) + ATUALIZAR_CADA;
         if (atualizar(API, registar)) {
-            /* o vigia novo ja esta no disco (e verificado): liberta a 9030 e lanca-o pelo carregador */
+            /* o vigia novo ja esta no disco (e verificado): liberta a PORTA_VIGIA e lanca-o pelo carregador */
             char c[512];
             snprintf(c, sizeof c, "%s%s", plat_raiz(), CAMINHO_VIGIA);
             close(guarda);
@@ -805,12 +805,12 @@ int main(void) {    setvbuf(stdout, NULL, _IOLBF, 0);
     char c[512];
     snprintf(c, sizeof c, "%s/data/conquistas", plat_raiz());
     mkdir(c, 0777);
-    /* so um vigia de cada vez: fica com a porta local 9030 (o arranque-conquistas ve por ela se ja corre) */
+    /* so um vigia de cada vez: fica com a porta local PORTA_VIGIA (o arranque-conquistas ve por ela se ja corre) */
     int guarda = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in ga;
     memset(&ga, 0, sizeof ga);
     ga.sin_family = AF_INET;
-    ga.sin_port = htons(9030);
+    ga.sin_port = htons(PORTA_VIGIA);
     ga.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     /* SO_REUSEADDR: depois de uma atualizacao pedida pela app, a ligacao dela a 9030 fica uns segundos em TIME_WAIT
      * e o bind falhava (o vigia novo saia a pensar que ja havia outro). Com um vigia a escutar, o bind continua a falhar.

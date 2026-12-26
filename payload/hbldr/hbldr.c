@@ -20,6 +20,8 @@ along with this program; see the file COPYING. If not, see
  *  - sem criacao da app falsa (o CONQ00001 e instalado por app-ps5/instalar_icone.c);
  *  - leitura do ELF sem o fs.c do websrv. */
 
+#include <errno.h>
+#include <stdarg.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
@@ -154,6 +156,8 @@ bigapp_launch_thread(void* arg) {
 }
 
 
+static void hlog(const char *fmt, ...);
+
 static pid_t
 bigapp_launch(const char* title_id, char** argv) {
   static lancar_t l;
@@ -199,10 +203,12 @@ bigapp_launch(const char* title_id, char** argv) {
   child = evt.ident;
 
   if(pt_attach(child)) {
+    hlog("hbldr: pt_attach falhou (errno %d)", errno);
     return -1;
   }
 
   if(pt_follow_exec(child) < 0) {
+    hlog("hbldr: pt_follow_exec falhou (errno %d)", errno);
     pt_detach(child, SIGKILL);
     return -1;
   }
@@ -213,6 +219,7 @@ bigapp_launch(const char* title_id, char** argv) {
   }
 
   if(pt_await_exec(child)) {
+    hlog("hbldr: pt_await_exec falhou (errno %d)", errno);
     pt_detach(child, SIGKILL);
     return -1;
   }
@@ -246,25 +253,84 @@ bigapp_set_argv0(pid_t pid, const char* argv0) {
 }
 
 
+
+/* diagnostico do lancamento da app: /data/conquistas/hbldr.txt */
+static void hlog(const char *fmt, ...) {
+  FILE *f = fopen("/data/conquistas/hbldr.txt", "a");
+  if(!f) return;
+  va_list ap;
+  va_start(ap, fmt);
+  vfprintf(f, fmt, ap);
+  va_end(ap);
+  fputc('\n', f);
+  fclose(f);
+}
+
+/* continua o processo ate um ponto de paragem num endereco (como o pt_breakat do elfldr oficial) */
+static int
+parar_em(pid_t pid, intptr_t addr) {
+  uint8_t int3instr = 0xcc;
+  uint8_t orginstr;
+
+  if(kernel_mprotect(pid, addr, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC)) { hlog("parar_em: mprotect"); return -1; }
+  if(pt_copyout(pid, addr, &orginstr, sizeof(orginstr))) { hlog("parar_em: copyout errno %d", errno); return -1; }
+  if(pt_copyin(pid, &int3instr, addr, sizeof(int3instr))) { hlog("parar_em: copyin errno %d", errno); return -1; }
+  if(pt_continue(pid, SIGCONT)) { hlog("parar_em: continue errno %d", errno); return -1; }
+  int st = 0;
+  if(waitpid(pid, &st, 0) == -1) { hlog("parar_em: waitpid errno %d", errno); return -1; }
+  if(pt_copyin(pid, &orginstr, addr, sizeof(orginstr))) { hlog("parar_em: repor errno %d", errno); return -1; }
+  hlog("parar_em %lx ok (estado %x)", (long)addr, st);
+  return 0;
+}
+
+
 static pid_t
 bigapp_replace(pid_t pid, uint8_t* elf, const char* progname,
 	       const char* cwd, char** envp) {
   uint8_t int3instr = 0xcc;
   intptr_t brkpoint;
   uint8_t orginstr;
+  int main_offset = 58;
 
-  // Let the kernel assign process parameters accessed via sceKernelGetProcParam()
-  pt_syscall(pid, 599);
+  hlog("bigapp_replace pid %d fw %x libk %lx eboot %lx", pid, kernel_get_fw_version(),
+       (long)kernel_dynlib_entry_addr(pid, 1), (long)kernel_dynlib_entry_addr(pid, 0));
+
+  if(kernel_get_fw_version() < 0x14000000) {
+    // Let the kernel assign process parameters accessed via sceKernelGetProcParam()
+    pt_syscall(pid, 599);
+  } else {
+    // 14.00+: injetar a syscall 599 ja nao funciona; deixa a propria libkernel fazê-la e para logo a
+    // seguir (libkernel entry + 15), e main() passa a estar em eboot entry + 63 (como o elfldr oficial)
+    // numa app lancada pelo sistema a libkernel nao e o handle 1; logo apos o exec o processo esta parado
+    // na entrada da libkernel, por isso serve o rip atual
+    intptr_t libk = kernel_dynlib_entry_addr(pid, 1);
+    if(!libk) {
+      struct reg r;
+      if(pt_getregs(pid, &r)) {
+        hlog("hbldr: pt_getregs falhou (errno %d)", errno);
+        return -1;
+      }
+      libk = r.r_rip;
+      hlog("hbldr: libkernel pelo rip %lx", (long)libk);
+    }
+    if(parar_em(pid, libk + 15)) {
+      hlog("hbldr: parar_em libkernel+15 falhou (errno %d)", errno);
+      return -1;
+    }
+    main_offset = 63;
+  }
 
   // Allow libc to allocate arbitrary amount of memory.
   elfldr_set_heap_size(pid, -1);
 
   if(!(brkpoint=kernel_dynlib_entry_addr(pid, 0))) {
+    hlog("hbldr: kernel_dynlib_entry_addr(0) falhou");
     return -1;
   }
-  brkpoint += 58;// offset to invocation of main()
+  brkpoint += main_offset;// offset to invocation of main()
 
   if(kernel_mprotect(pid, brkpoint, PAGE_SIZE, PROT_READ | PROT_WRITE | PROT_EXEC)) {
+    hlog("hbldr: kernel_mprotect falhou");
     return -1;
   }
 
@@ -277,9 +343,11 @@ bigapp_replace(pid_t pid, uint8_t* elf, const char* progname,
 
   // Continue execution until we hit the breakpoint, then remove it.
   if(pt_continue(pid, SIGCONT)) {
+    hlog("hbldr: pt_continue falhou (errno %d)", errno);
     return -1;
   }
   if(waitpid(pid, 0, 0) == -1) {
+    hlog("hbldr: waitpid falhou (errno %d)", errno);
     return -1;
   }
   if(pt_copyin(pid, &orginstr, brkpoint, sizeof(orginstr))) {
@@ -298,6 +366,7 @@ bigapp_replace(pid_t pid, uint8_t* elf, const char* progname,
   }
 
   if(elfldr_exec(pid, elf)) {
+    hlog("hbldr: elfldr_exec falhou");
     return -1;
   }
 

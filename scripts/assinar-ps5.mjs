@@ -63,5 +63,8 @@ for (const c of COMPONENTES) {
 }
 const instalador = path.join(raiz, "payload", "instalar-conquistas.elf");
 if (existsSync(instalador)) { copyFileSync(instalador, path.join(SAIDA, "instalar-conquistas.elf")); console.log("instalador copiado"); }
+// firmware 14.xx (PS5 Pro com nexHEN): instalador sem o AppInstUtil (make instalador-14)
+const instalador14 = path.join(raiz, "payload", "instalar-conquistas-14.elf");
+if (existsSync(instalador14)) { copyFileSync(instalador14, path.join(SAIDA, "instalar-conquistas-14.elf")); console.log("instalador 14.xx copiado"); }
 writeFileSync(path.join(SAIDA, "ps5-manifesto.json"), JSON.stringify(manifesto, null, 2) + "\n");
 console.log("manifesto em", path.join(SAIDA, "ps5-manifesto.json"));

@@ -64,6 +64,12 @@ instalador: instalar-conquistas.elf
 instalar-conquistas.elf: instalar.c embutidos.S atualizar.c assinatura.c rede.c canal.c $(BEAR_PS5) vigia-conquistas.elf arranque-conquistas.elf ../app-ps5/conquistas.elf ../app-ps5/icon0.png *.h
 	$(CC) $(CFLAGS_COMUNS) -o $@ instalar.c embutidos.S atualizar.c assinatura.c rede.c canal.c $(BEAR_PS5) -lSceIpmi -lSceAppInstUtil -lSceUserService -lSceSystemService
 
+# firmware 14.xx (PS5 Pro): sem o AppInstUtil (ja nao existe sceAppInstUtilAppInstallTitleDir); o icone e
+# instalado pelo ShadowMount+ a partir de /data/homebrew/CONQ00001
+instalador-14: instalar-conquistas-14.elf
+instalar-conquistas-14.elf: instalar.c embutidos.S atualizar.c assinatura.c rede.c canal.c $(BEAR_PS5) vigia-conquistas.elf arranque-conquistas.elf ../app-ps5/conquistas.elf ../app-ps5/icon0.png *.h
+	$(CC) $(CFLAGS_COMUNS) -DSEM_APPINSTUTIL -o $@ instalar.c embutidos.S atualizar.c assinatura.c rede.c canal.c $(BEAR_PS5) -lSceUserService -lSceSystemService
+
 sonda_app.elf: sonda_app.c
 	$(CC) $(CFLAGS_COMUNS) -o $@ $< -lSceSystemService
 
@@ -86,4 +92,4 @@ clean:
 	rm -f $(ELF) vigia-pc
 	rm -rf bearssl/obj-ps5 bearssl/obj-pc bearssl/*.a
 
-.PHONY: all nativo enviar pc clean instalador arranque bearssl-ps5 bearssl-pc
+.PHONY: all nativo enviar pc clean instalador instalador-14 arranque bearssl-ps5 bearssl-pc

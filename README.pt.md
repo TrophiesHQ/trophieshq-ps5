@@ -12,7 +12,7 @@ Programas do [TrophiesHQ](https://trophieshq.org) para uma PS5 com homebrew (eta
 
 ## Instalar
 
-1. Descarrega `instalar-conquistas.elf` da [última versão](../../releases/latest).
+1. Descarrega `instalar-conquistas.elf` da [última versão](../../releases/latest). No firmware 14.xx com o nexHEN (por exemplo, a PS5 Pro), usa antes o `instalar-conquistas-14.elf`: o ícone é instalado pelo ShadowMountPlus, que tem de estar a correr.
 2. Envia-o para o ELF loader da PS5 (porta 9021), por exemplo com `payload/enviar.ps1`.
 3. Abre o ícone **TrophiesHQ** no ecrã inicial e segue os passos para ligar a conta.
 
@@ -36,6 +36,7 @@ export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 make -C app-ps5            # app-ps5/conquistas.elf
 make -C payload            # vigia-conquistas.elf e arranque-conquistas.elf
 make -C payload instalador # instalar-conquistas.elf (precisa da app compilada)
+make -C payload instalador-14 # instalar-conquistas-14.elf (firmware 14.xx)
 ```
 
 Sem `llvm-config-18` instalado: `export LLVM_CONFIG=$PWD/payload/ferramentas/llvm-config`.

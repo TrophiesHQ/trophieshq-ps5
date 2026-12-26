@@ -1109,20 +1109,20 @@ static int MENU, MSEL;
 static double T_MENU;
 enum { M_PERFIL, M_VISTA, M_LINGUA, M_SONS, M_ATUALIZAR, M_CONTA, M_FECHAR, M_VOLTAR, N_MENU };
 
-/* estado do vigia, pedido quando o menu abre (porta 9030, so nesta PS5) */
+/* estado do vigia, pedido quando o menu abre (porta 9037; 9030 nos vigias ate ao 9) */
 static int VG_RESPONDEU, VG_VERSAO, VG_INST_VIGIA, VG_INST_APP;
 static char VG_MSG[160];
 static double T_VG_MSG = -100;
 
 /* fala com o vigia; devolve 0 se ele estiver a correr (a resposta, se houver, fica em resp) */
-static int vigia_pedir(const char *o_que, char *resp, size_t m) {
+static int vigia_pedir_porta(int porta, const char *o_que, char *resp, size_t m) {
     resp[0] = 0;
     int s = socket(AF_INET, SOCK_STREAM, 0);
     if (s < 0) return -1;
     struct sockaddr_in a;
     memset(&a, 0, sizeof a);
     a.sin_family = AF_INET;
-    a.sin_port = htons(9030);
+    a.sin_port = htons((unsigned short)porta);
     a.sin_addr.s_addr = htonl(0x7F000001);
     struct timeval to = {0, 600000};
     setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &to, sizeof to);
@@ -1133,6 +1133,14 @@ static int vigia_pedir(const char *o_que, char *resp, size_t m) {
     resp[n > 0 ? n : 0] = 0;
     close(s);
     return 0;
+}
+
+/* vigia 10+ na 9037; um vigia ate ao 9 estava na 9030, que no nexHEN e do proprio nexHEN (ai nao se tenta) */
+static int vigia_pedir(const char *o_que, char *resp, size_t m) {
+    if (vigia_pedir_porta(9037, o_que, resp, m) == 0) return 0;
+    struct stat st;
+    if (stat("/data/nexHEN", &st) == 0) return -1;
+    return vigia_pedir_porta(9030, o_que, resp, m);
 }
 
 static void ler_versoes(void) {

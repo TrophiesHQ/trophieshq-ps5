@@ -12,7 +12,7 @@
 
 ## Install
 
-1. Download `instalar-conquistas.elf` from the [latest release](../../releases/latest).
+1. Download `instalar-conquistas.elf` from the [latest release](../../releases/latest). On firmware 14.xx with nexHEN (e.g. PS5 Pro), use `instalar-conquistas-14.elf` instead: the icon is installed by ShadowMountPlus, so it must be running.
 2. Send it to the PS5's ELF loader (port 9021), for example with `payload/enviar.ps1`.
 3. Open the **TrophiesHQ** icon on the home screen and follow the steps to connect your account.
 
@@ -36,6 +36,7 @@ export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 make -C app-ps5            # app-ps5/conquistas.elf
 make -C payload            # vigia-conquistas.elf and arranque-conquistas.elf
 make -C payload instalador # instalar-conquistas.elf (needs the app built first)
+make -C payload instalador-14 # instalar-conquistas-14.elf (firmware 14.xx)
 ```
 
 Without `llvm-config-18` installed: `export LLVM_CONFIG=$PWD/payload/ferramentas/llvm-config`.

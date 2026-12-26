@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <netinet/in.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
@@ -139,6 +140,39 @@ static int nome_atual(const char *param) {
     return strstr(t, "\"titleName\": \"TrophiesHQ\"") != NULL;
 }
 
+#ifdef SEM_APPINSTUTIL
+/* como as apps da RecompStore: "applicationDrmType": "free" (sem ele o icone aparece com cadeado) */
+static const char PARAM_HOMEBREW[] =
+    "{\n  \"ageLevel\": { \"default\": 0 },\n  \"applicationCategoryType\": 0,\n  \"applicationDrmType\": \"free\",\n"
+    "  \"attribute\": 0,\n  \"attribute2\": 0,\n  \"attribute3\": 4,\n  \"conceptId\": \"99001\",\n"
+    "  \"contentBadgeType\": 1,\n  \"contentId\": \"IV9999-CONQ00001_00-CONQUISTAS000000\",\n"
+    "  \"contentVersion\": \"01.000.000\",\n  \"downloadDataSize\": 256,\n"
+    "  \"localizedParameters\": {\n    \"defaultLanguage\": \"en-US\",\n    \"en-US\": { \"titleName\": \"TrophiesHQ\" }\n  },\n"
+    "  \"masterVersion\": \"01.00\",\n  \"requiredSystemSoftwareVersion\": \"0x0000000000000000\",\n"
+    "  \"sdkVersion\": \"0x0000000000000000\",\n  \"titleId\": \"CONQ00001\",\n  \"versionFileUri\": \"\"\n}\n";
+
+/* 14.xx: o sistema ja nao tem sceAppInstUtilAppInstallTitleDir (o payload nem carrega se o importar).
+ * O icone vai para /data/homebrew/CONQ00001 e o ShadowMount+ instala-o como as outras apps de la. */
+static int instalar_icone(void) {
+    const char *d = "/data/homebrew/CONQ00001";
+    mkdir(d, 0777);
+    mkdir("/data/homebrew/CONQ00001/sce_sys", 0777);
+    struct stat st;
+    if ((stat("/data/homebrew/CONQ00001/eboot.bin", &st) || st.st_size < 1000) &&
+        copiar("/system_ex/app/NPXS40106/eboot.bin", "/data/homebrew/CONQ00001/eboot.bin")) {
+        registar("ERRO: nao consegui copiar o eboot base do icone");
+        return -1;
+    }
+    if (escrever_texto("/data/homebrew/CONQ00001/sce_sys/param.json", PARAM_HOMEBREW)) {
+        registar("ERRO: nao consegui escrever o param.json do icone");
+        return -1;
+    }
+    copiar("/data/homebrew/Conquistas/sce_sys/icon0.png", "/data/homebrew/CONQ00001/sce_sys/icon0.png");
+    if (!existe("/data/shadowmount")) registar("aviso: sem ShadowMount+ - o icone so aparece com ele a correr");
+    registar("icone em %s (o ShadowMount+ instala-o no ecra inicial)", d);
+    return 0;
+}
+#else
 /* icone no ecra inicial; se ja estiver instalado so atualiza a imagem (e o nome, se mudou) */
 static int instalar_icone(void) {
     if (existe("/user/app/CONQ00001/sce_sys/param.json") && existe("/system_ex/app/CONQ00001/eboot.bin")) {
@@ -170,6 +204,7 @@ static int instalar_icone(void) {
     registar(r ? "ERRO a instalar o icone (%x)" : "icone instalado no ecra inicial%.0x", r);
     return r ? -1 : 0;
 }
+#endif
 
 static int porta_aberta(int porta) {
     int s = socket(AF_INET, SOCK_STREAM, 0);
@@ -180,14 +215,14 @@ static int porta_aberta(int porta) {
     a.sin_port = htons((unsigned short)porta);
     a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     int r = connect(s, (struct sockaddr *)&a, sizeof a) == 0;
-    if (r) send(s, "sair\n", 5, 0); /* so a 9030 (o vigia) e perguntada aqui */
+    if (r) send(s, "sair\n", 5, 0); /* so a porta do vigia e perguntada aqui */
     close(s);
     return r;
 }
 
-/* 1 se a porta 9030 esta livre (nenhum vigia a correr). Tenta ocupa-la: ligar-se a ela nao serve,
+/* 1 se a porta do vigia esta livre (nenhum vigia a correr). Tenta ocupa-la: ligar-se a ela nao serve,
  * porque com a fila de espera cheia o connect falha mesmo com o vigia vivo (visto a 12/12/2026). */
-static int porta_livre_9030(void) {
+static int porta_livre_vigia(void) {
     int s = socket(AF_INET, SOCK_STREAM, 0);
     if (s < 0) return 0;
     int um = 1;
@@ -195,7 +230,7 @@ static int porta_livre_9030(void) {
     struct sockaddr_in a;
     memset(&a, 0, sizeof a);
     a.sin_family = AF_INET;
-    a.sin_port = htons(9030);
+    a.sin_port = htons(PORTA_VIGIA);
     a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     int livre = bind(s, (struct sockaddr *)&a, sizeof a) == 0;
     close(s);
@@ -204,11 +239,16 @@ static int porta_livre_9030(void) {
 
 /* para o vigia que estiver a correr e lanca o novo. 1 = vigia novo a correr */
 static int trocar_vigia(void) {
-    if (!porta_livre_9030()) {
-        porta_aberta(9030); /* pede "sair" uma vez */
+    /* vigia 9 ou mais antigo: estava na 9030 (que no nexHEN e do proprio nexHEN: ai nao se pergunta) */
+    if (!existe("/data/nexHEN") && porta_aberta(9030)) {
+        registar("pedi a um vigia antigo (porta 9030) para sair");
+        sleep(3);
+    }
+    if (!porta_livre_vigia()) {
+        porta_aberta(PORTA_VIGIA); /* pede "sair" uma vez */
         registar("ha um vigia a correr: pedi para sair");
-        for (int i = 0; i < 12 && !porta_livre_9030(); i++) sleep(1);
-        if (!porta_livre_9030()) {
+        for (int i = 0; i < 12 && !porta_livre_vigia(); i++) sleep(1);
+        if (!porta_livre_vigia()) {
             registar("o vigia antigo nao saiu (versao sem esta opcao): fica o novo para o proximo arranque");
             return 0;
         }
@@ -216,13 +256,39 @@ static int trocar_vigia(void) {
     int r = enviar_payload(CAMINHO_VIGIA);
     registar("vigia novo enviado para a 9021 -> %d", r);
     if (r) return 0;
-    /* so conta como a correr quando o vigia novo ocupar a 9030 */
+    /* so conta como a correr quando o vigia novo ocupar a PORTA_VIGIA */
     for (int i = 0; i < 15; i++) {
         sleep(1);
-        if (!porta_livre_9030()) return 1;
+        if (!porta_livre_vigia()) return 1;
     }
     registar("o vigia novo nao arrancou");
     return 0;
+}
+
+uint32_t kernel_get_fw_version(void);
+
+/* nexHEN (PS5 com 14.xx): nao usa os .auto_start do etaHEN; arranca o que estiver em payloads.ini com
+ * "?autoload". Poe la o arranque-conquistas (uma vez; o resto do ficheiro fica como estava). */
+static void arranque_nexhen(void) {
+    if (!existe("/data/nexHEN")) return;
+    mkdir("/data/nexHEN/payloads", 0777);
+    if (instalar_ficheiro("/data/nexHEN/payloads/arranque-conquistas.elf", emb_arranque, emb_arranque_fim)) {
+        registar("ERRO a copiar o arranque para o nexHEN");
+        return;
+    }
+    const char *ini = "/data/nexHEN/payloads.ini";
+    char buf[8192] = {0};
+    FILE *f = fopen(ini, "r");
+    size_t n = f ? fread(buf, 1, sizeof buf - 1, f) : 0;
+    if (f) fclose(f);
+    buf[n] = 0;
+    if (strstr(buf, "arranque-conquistas.elf")) { registar("nexHEN: o arranque ja esta no payloads.ini"); return; }
+    f = fopen(ini, "a");
+    if (!f) { registar("ERRO a abrir o payloads.ini do nexHEN"); return; }
+    if (n && buf[n - 1] != '\n') fputc('\n', f);
+    fputs("arranque-conquistas.elf?autoload\n", f);
+    fclose(f);
+    registar("nexHEN: arranque-conquistas.elf?autoload acrescentado ao payloads.ini");
 }
 
 int main(void) {
@@ -248,11 +314,13 @@ int main(void) {
     if (tocar("/data/etaHEN/payloads/arranque-conquistas.elf.auto_start")) registar("ERRO a criar o .auto_start do arranque");
     if (existe("/data/etaHEN/payloads/vigia-conquistas.elf.auto_start"))
         rename("/data/etaHEN/payloads/vigia-conquistas.elf.auto_start", "/data/etaHEN/payloads/vigia-conquistas.elf.auto_start.desligado");
+    arranque_nexhen();
     guardar_versao("app", APP_VERSAO);
 
     int icone = instalar_icone();
     int novo = trocar_vigia();
-    if (!existe("/data/etaHEN/payloads/ps5debug-NG.elf"))
+    /* no 14.xx o vigia sabe o jogo aberto pelas funcoes do sistema (plataforma.c) */
+    if ((unsigned)kernel_get_fw_version() < 0x14000000u && !existe("/data/etaHEN/payloads/ps5debug-NG.elf"))
         registar("aviso: sem ps5debug-NG.elf em /data/etaHEN/payloads (o vigia precisa dele para saber o jogo aberto)");
 
     const char *fim = !novo ? "TrophiesHQ instalado. Reinicia a PS5 para acabar."

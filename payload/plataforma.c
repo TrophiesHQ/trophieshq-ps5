@@ -4,7 +4,9 @@
  * Jogo em primeiro plano:
  *   - por omissao pergunta ao ps5debug local (127.0.0.1:744, comando FOREGROUND_APP 0xBDDD0006),
  *     o mesmo protocolo que o vigia em Python ja usa e que esta testado.
- *   - com -DPRIMEIRO_PLANO_NATIVO usa as funcoes do sistema, sem precisar do ps5debug.
+ *   - no firmware 14.00 ou mais novo (onde o ps5debug nao corre) usa as funcoes do sistema
+ *     (sceSystemServiceGetAppIdOfRunningBigApp + sceLncUtilGetAppTitleId), testadas na PS5 Pro 14.22.
+ *   - com -DPRIMEIRO_PLANO_NATIVO usa sempre as funcoes do sistema, sem precisar do ps5debug.
  *     ATENCAO: os nomes destas funcoes tem de ser confirmados com o SDK instalado (se nao existirem,
  *     o erro aparece ao ligar/"linkar", nao na PS5).
  *
@@ -87,7 +89,21 @@ static int ler_tudo(int s, void *buf, size_t n) {
     return 0;
 }
 
+int sceSystemServiceGetAppIdOfRunningBigApp(void);
+int sceLncUtilGetAppTitleId(int app_id, char *title_id);
+uint32_t kernel_get_fw_version(void);
+
+/* 14.00+: sem ps5debug; a "big app" em primeiro plano (jogo ou app) e o seu title id */
+static primeiro_plano_t primeiro_plano_nativo(void) {
+    primeiro_plano_t r = {{0}, 1};
+    char t[32] = {0};
+    int id = sceSystemServiceGetAppIdOfRunningBigApp();
+    if (id > 0 && sceLncUtilGetAppTitleId(id, t) == 0) strncpy(r.titleid, t, sizeof r.titleid - 1);
+    return r;
+}
+
 primeiro_plano_t plat_primeiro_plano(void) {
+    if ((unsigned)kernel_get_fw_version() >= 0x14000000u) return primeiro_plano_nativo();
     primeiro_plano_t r = {{0}, 0};
     int s = socket(AF_INET, SOCK_STREAM, 0);
     if (s < 0) return r;

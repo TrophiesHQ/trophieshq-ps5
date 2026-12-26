@@ -1,5 +1,7 @@
 #pragma once
 
+/* porta local do vigia (menu da app e "so um de cada vez"); ate ao vigia 9 era a 9030, que o nexHEN usa */
+#define PORTA_VIGIA 9037
 #define CAMINHO_VIGIA "/data/etaHEN/payloads/vigia-conquistas.elf"
 #define CAMINHO_APP "/data/homebrew/Conquistas/eboot.elf"
 #define CAMINHO_VERSOES "/data/conquistas/versoes.ini"

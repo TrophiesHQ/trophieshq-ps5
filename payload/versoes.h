@@ -11,7 +11,9 @@
 /* 8: modo livre - cheats do etaHEN ligados (com cheats para o jogo) ou patches do etaHEN que nao sejam de
  *    graficos: o site nao conta os troféus (livre.c) */
 /* 9: arranca depois de uma atualizacao pedida pela app (SO_REUSEADDR na porta 9030; antes saia sem avisar) */
-#define VIGIA_VERSAO 9
+/* 10: firmware 14.xx (PS5 Pro) - jogo aberto pelas funcoes do sistema (sem ps5debug) e o icone da app
+ *     arranca como no elfldr oficial do 14.xx; porta local 9037 em vez da 9030 (que o nexHEN usa) */
+#define VIGIA_VERSAO 10
 
 /* 3: ingles/portugues pela lingua da PS5, letras maiores, cores do site
  * 4: abas por consola (L1/R1), ordenar (quadrado), filtrar conquistas; lembra a escolha
@@ -23,4 +25,5 @@
  *    regista no app.txt o que o primeiro sceAudioOutOutput devolve
  * 8: marca TrophyHQ - titulo do ecra, label e icone do ecra inicial, avisos do instalador */
 /* 9: https://trophieshq.org (TLS da BearSSL), marca TrophiesHQ e icone novo */
-#define APP_VERSAO 9
+/* 10: fala com o vigia na porta 9037 (vigia 10+), e na 9030 com um vigia antigo se nao houver nexHEN */
+#define APP_VERSAO 10

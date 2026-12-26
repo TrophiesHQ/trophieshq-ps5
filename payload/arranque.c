@@ -96,7 +96,7 @@ static int existe(const char *cam) { return access(cam, F_OK) == 0; }
 static const struct { const char *elf; int porta; } LISTA[] = {
     {"/data/etaHEN/payloads/ps5debug-NG.elf", 744},
     {"/data/etaHEN/payloads/websrv-ps5.elf", 8080},
-    {"/data/etaHEN/payloads/vigia-conquistas.elf", 9030}, /* o vigia guarda a 9030 enquanto corre */
+    {"/data/etaHEN/payloads/vigia-conquistas.elf", 9037}, /* o vigia guarda a 9037 enquanto corre (PORTA_VIGIA) */
 };
 
 int main(void) {
@@ -115,6 +115,7 @@ int main(void) {
         registar(pid_de(OUTROS[k].processo) > 0 ? "a correr: %s%.0d" : "NAO arrancou: %s%.0d", OUTROS[k].processo, 0);
     }
     for (size_t k = 0; k < sizeof LISTA / sizeof LISTA[0]; k++) {
+        if (!existe(LISTA[k].elf)) continue; /* ex.: sem ps5debug/websrv na PS5 Pro (14.xx): nao esperar por eles */
         for (int tent = 1; tent <= 3 && !aberta(LISTA[k].porta); tent++) {
             int r = enviar(LISTA[k].elf);
             registar("enviado %s -> %d", LISTA[k].elf, r);
