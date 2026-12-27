@@ -168,6 +168,13 @@ static int instalar_icone(void) {
         return -1;
     }
     copiar("/data/homebrew/Conquistas/sce_sys/icon0.png", "/data/homebrew/CONQ00001/sce_sys/icon0.png");
+    /* o ShadowMount+ so copia o param.json para /user/app na primeira instalacao:
+     * se o icone ja estiver instalado, atualiza-se aqui (senao fica a ficha antiga e o cadeado) */
+    if (existe("/user/app/CONQ00001/sce_sys")) {
+        if (escrever_texto("/user/app/CONQ00001/sce_sys/param.json", PARAM_HOMEBREW))
+            registar("aviso: nao consegui atualizar o param.json em /user/app");
+        copiar("/data/homebrew/Conquistas/sce_sys/icon0.png", "/user/app/CONQ00001/sce_sys/icon0.png");
+    }
     if (!existe("/data/shadowmount")) registar("aviso: sem ShadowMount+ - o icone so aparece com ele a correr");
     registar("icone em %s (o ShadowMount+ instala-o no ecra inicial)", d);
     return 0;
