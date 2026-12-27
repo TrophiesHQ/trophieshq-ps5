@@ -13,7 +13,8 @@
 /* 9: arranca depois de uma atualizacao pedida pela app (SO_REUSEADDR na porta 9030; antes saia sem avisar) */
 /* 10: firmware 14.xx (PS5 Pro) - jogo aberto pelas funcoes do sistema (sem ps5debug) e o icone da app
  *     arranca como no elfldr oficial do 14.xx; porta local 9037 em vez da 9030 (que o nexHEN usa) */
-#define VIGIA_VERSAO 10
+/* 11: envia a hora da PS5 com o progresso (hora=): o site recusa troféus com data de antes de o vigia os ver */
+#define VIGIA_VERSAO 11
 
 /* 3: ingles/portugues pela lingua da PS5, letras maiores, cores do site
  * 4: abas por consola (L1/R1), ordenar (quadrado), filtrar conquistas; lembra a escolha

@@ -176,8 +176,9 @@ static int enviar_progresso(jogo_t *j, const primeiro_plano_t *pp, char npwr_pp[
     }
     /* modo livre: cheats/patches do etaHEN ligados para o jogo aberto (o site nao conta os troféus) */
     int ajudas = modo_livre(pp->titleid, livre, sizeof livre);
-    snprintf(cam, sizeof cam, "/api/vigia/progresso?npwr=%s&jogo=%s&npwr_jogo=%s%s%s", j->npwr, pp->titleid, lista,
-             ajudas ? "&livre=" : "", ajudas ? livre : "");
+    /* hora=: relogio da PS5 agora; o site compara-o com a data de cada troféu novo no ficheiro (vigia 11) */
+    snprintf(cam, sizeof cam, "/api/vigia/progresso?npwr=%s&jogo=%s&npwr_jogo=%s&hora=%lld%s%s", j->npwr, pp->titleid, lista,
+             (long long)time(NULL), ajudas ? "&livre=" : "", ajudas ? livre : "");
     int c = http_post(API, CHAVE, cam, "application/octet-stream", dat, n, RESP, sizeof RESP);
     free(dat);
     registar("progresso %s (jogo aberto: %s) -> %d %.300s", j->npwr, pp->titleid[0] ? pp->titleid : "nenhum", c, RESP);
@@ -560,7 +561,7 @@ static int ps3_progresso(ps3_jogo_t *j, const char *serial, char npwr[][13], int
         if (i) strcat(lista, ",");
         strcat(lista, npwr[i]);
     }
-    snprintf(cam, sizeof cam, "/api/vigia/progresso?npwr=%s&jogo=%s&npwr_jogo=%s", j->npwr, serial, lista);
+    snprintf(cam, sizeof cam, "/api/vigia/progresso?npwr=%s&jogo=%s&npwr_jogo=%s&hora=%lld", j->npwr, serial, lista, (long long)time(NULL));
     int r = http_post(API, CHAVE, cam, "application/octet-stream", dat, tam, RESP, sizeof RESP);
     free(dat);
     registar("PS3 progresso %s (jogo aberto: %s) -> %d %.300s", j->npwr, serial[0] ? serial : "nenhum", r, RESP);
