@@ -36,6 +36,7 @@
 #define C_TEXTO3   COR(150, 142, 182) /* texto apagado: >= 4.5:1 sobre C_VIDRO (antes 130,122,160 = 4.4:1) */
 #define C_ERRO     COR(251, 113, 133) /* #fb7185 */
 #define C_VERDE    COR(80, 220, 170)
+#define C_CEU      COR(125, 211, 252) /* #7dd3fc, PSN (site) */
 
 /* lingua: portugues se a PS5 estiver em portugues, senao ingles (como o site) */
 static int PT;
@@ -508,6 +509,13 @@ static float etiquetas_t(const jogo_t *j, float x, float y, int a, float alt, fl
         d_ret_arredondado(x, y, w, alt, alt / 2, C_ESCURO, a * 200 / 255);
         d_contorno_arredondado(x, y, w, alt, alt / 2, 1.2f, C_CIANO, a * 140 / 255);
         d_texto(F_MEDIO, fs, x + pad, y + (alt - fs) / 2 - 2, j->plataforma, C_CIANO, a);
+        x += w + 8;
+    }
+    if (j->psn) {
+        float w = d_largura(F_MEDIO, fs, "PSN") + 2 * pad;
+        d_ret_arredondado(x, y, w, alt, alt / 2, C_ESCURO, a * 200 / 255);
+        d_contorno_arredondado(x, y, w, alt, alt / 2, 1.2f, C_CEU, a * 160 / 255);
+        d_texto(F_MEDIO, fs, x + pad, y + (alt - fs) / 2 - 2, "PSN", C_CEU, a);
         x += w + 8;
     }
     if (j->ra) {
@@ -1002,9 +1010,14 @@ static void ecra_jogo(double t, float dt) {
             data_pt(c->quando, d, sizeof d);
             texto_direita(F_NORMAL, 24, 1770, py + 82, d, C_TEXTO2, al);
             /* no RA quem verifica e o RetroAchievements: mostra o modo em que foi ganha */
-            const char *selo = !j->ra ? TR("Verificada", "Verified") : c->modo == 'H' ? "RA hardcore" : "RA softcore";
-            uint32_t cor = !j->ra ? C_VERDE : c->modo == 'H' ? C_AMBAR : C_TEXTO2;
+            /* quem a confirma: o vigia, a PSN (importada) ou o RetroAchievements (com o modo) */
+            const char *selo = j->ra ? (c->modo == 'H' ? "RA hardcore" : "RA softcore")
+                             : c->fonte == 'P' ? TR("PSN", "PSN") : TR("Verificada", "Verified");
+            uint32_t cor = j->ra ? (c->modo == 'H' ? C_AMBAR : C_TEXTO2) : c->fonte == 'P' ? C_CEU : C_VERDE;
             texto_direita(F_MEDIO, 24, 1770 - d_largura(F_NORMAL, 24, d) - 20, py + 83, selo, cor, al);
+        } else if (c->estado == 'X') {
+            /* ganha, mas o vigia rejeitou-a ou a PSN falhou as verificacoes (o motivo esta no site) */
+            texto_direita(F_NORMAL, 24, 1770, py + 82, TR("Ganha \xC2\xB7 n\xC3\xA3o conta (ver no site)", "Earned \xC2\xB7 doesn't count (see the site)"), C_ERRO, al);
         } else if (c->estado == 'H') {
             /* ganho na PS5 antes de o vigia estar ligado: aparece, mas nao conta (como no site) */
             texto_direita(F_NORMAL, 24, 1770, py + 82, TR("Obtida antes do vigia \xC2\xB7 n\xC3\xA3o conta", "Earned before the watcher \xC2\xB7 doesn't count"), C_TEXTO3, al);

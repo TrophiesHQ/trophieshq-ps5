@@ -26,4 +26,5 @@
  * 8: marca TrophyHQ - titulo do ecra, label e icone do ecra inicial, avisos do instalador */
 /* 9: https://trophieshq.org (TLS da BearSSL), marca TrophiesHQ e icone novo */
 /* 10: fala com o vigia na porta 9037 (vigia 10+), e na 9030 com um vigia antigo se nao houver nexHEN */
-#define APP_VERSAO 10
+/* 11: troféus importados da PSN (selo PSN, raridade da PSN), troféus que não contam, pontos iguais aos do ranking */
+#define APP_VERSAO 11

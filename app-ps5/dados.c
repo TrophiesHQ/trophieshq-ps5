@@ -274,7 +274,9 @@ static int ler_texto(char *t, resumo_t *r, char *erro, size_t me) {
             j->pontos = atoi(campo(&p));
             j->pontos_total = atoi(campo(&p));
             snprintf(j->plataforma, sizeof j->plataforma, "%s", campo(&p));
-            j->ra = strcmp(campo(&p), "ra") == 0;
+            const char *origem = campo(&p);
+            j->ra = strcmp(origem, "ra") == 0;
+            j->psn = strcmp(origem, "psn") == 0;
             j->c = todas + ic; /* as conquistas deste jogo comecam aqui */
         } else if (lin[0] == 'C' && j && ic < nc) {
             conq_t *c = &todas[ic++];
@@ -289,6 +291,7 @@ static int ler_texto(char *t, resumo_t *r, char *erro, size_t me) {
             c->modo = campo(&p)[0];
             const char *rr = campo(&p);
             c->raridade = rr[0] ? (float)atof(rr) : -1;
+            c->fonte = campo(&p)[0];
         }
     }
     free(t);

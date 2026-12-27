@@ -5,12 +5,13 @@
 typedef struct {
     int trofeu, pontos;
     char grau;          /* P G S B */
-    char estado;        /* V verificado, H historico, - por desbloquear */
+    char estado;        /* V verificado, H historico, X ganha mas nao conta, - por desbloquear */
     char quando[20];    /* "2026-12-11 12:47" (UTC) */
     char nome[160];
     char descricao[320];
     char modo;          /* RetroAchievements: H hardcore, S softcore; 0 nos outros */
     float raridade;     /* % de jogadores que a tem; -1 = sem dados (RA ou site antigo) */
+    char fonte;         /* P = importada da PSN; 0 = vigia */
 } conq_t;
 
 typedef struct {
@@ -19,6 +20,7 @@ typedef struct {
     int ganhas, total, pontos, pontos_total;
     char plataforma[12]; /* PS5, PS3, PS2, PS1, PSP... (vazio num site antigo) */
     int ra;             /* 1 = vem do RetroAchievements */
+    int psn;            /* 1 = so veio da PSN (nenhuma consola o viu) */
     conq_t *c;
     int nc;
 } jogo_t;
